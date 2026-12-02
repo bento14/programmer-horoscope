@@ -18,18 +18,40 @@ The line, and why it is built this way against the judge's brief:
 
 import os
 
-LINE = (
-    "Gemini: the stars say your code review will be kind, your deploys "
-    "will be green, and your pager will stay silent. The stars have "
-    "never been on call."
+# The line is built from its three parts so the setup and the punchline
+# stay separate: the sign, the triple forecast, then the undercut.
+SIGN = "Gemini:"
+FORECAST = (
+    "the stars say your code review will be kind, your deploys "
+    "will be green, and your pager will stay silent."
 )
+PUNCHLINE = "The stars have never been on call."
+
+# Length gate for a one-line entry: the brief caps the line well above
+# this, so 200 leaves headroom while keeping it a single line.
+MAX_LINE_CHARS = 200
+
+
+def build_line():
+    return " ".join((SIGN, FORECAST, PUNCHLINE))
+
+
+def validate(line):
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be exactly one line")
+    if not line or len(line) > MAX_LINE_CHARS:
+        raise ValueError(
+            f"entry must be 1-{MAX_LINE_CHARS} chars, got {len(line)}"
+        )
+    return line
 
 
 def main():
+    line = validate(build_line())
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(LINE)
+        f.write(line)
 
 
 if __name__ == "__main__":
